@@ -1,0 +1,297 @@
+// ============================================
+// TRUSTLEDGER - DATABASE SCHEMA
+// ============================================
+
+// Prisma Client Generator
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+// PostgreSQL Database
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  CLIENT
+  FREELANCER
+}
+
+enum ProjectStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNFUNDED
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+}
+
+enum WorkStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  REJECTED
+  APPROVED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum LedgerTransactionType {
+  PAYMENT_CAPTURED
+}
+
+enum LedgerAccount {
+  CLIENT_PAYMENT_RECEIVED
+  PLATFORM_PAYMENT_TRACKING
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+// ============================================
+// USER MODEL
+// ============================================
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile?
+
+  clientProjects     Project[] @relation("ClientProjects")
+  freelancerProjects Project[] @relation("FreelancerProjects")
+
+  submissions Submission[]
+  auditLogs   AuditLog[]
+}
+
+// ============================================
+// PROFILE MODEL
+// ============================================
+
+model Profile {
+  id        String  @id @default(cuid())
+  userId    String  @unique
+  bio       String?
+  avatarUrl String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ============================================
+// PROJECT MODEL
+// ============================================
+
+model Project {
+  id          String        @id @default(cuid())
+  title       String
+  description String
+  budgetPaise BigInt
+  status      ProjectStatus @default(DRAFT)
+  deadline    DateTime?
+
+  clientId     String
+  freelancerId String?
+
+  client User @relation("ClientProjects", fields: [clientId], references: [id], onDelete: Restrict)
+
+  freelancer User? @relation("FreelancerProjects", fields: [freelancerId], references: [id], onDelete: SetNull)
+
+  milestones Milestone[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+  @@index([freelancerId])
+}
+
+// ============================================
+// MILESTONE MODEL
+// ============================================
+
+model Milestone {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  amountPaise BigInt
+  sequence    Int
+  dueDate     DateTime?
+
+  paymentStatus PaymentStatus @default(UNFUNDED)
+  workStatus    WorkStatus    @default(NOT_STARTED)
+
+  projectId String
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  payments    Payment[]
+  submissions Submission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, sequence])
+  @@index([projectId])
+}
+
+// ============================================
+// PAYMENT MODEL
+// ============================================
+
+model Payment {
+  id                String  @id @default(cuid())
+  milestoneId       String
+  razorpayOrderId   String  @unique
+  razorpayPaymentId String? @unique
+
+  amountPaise BigInt
+  currency    String       @default("INR")
+  status      PaymentStatus @default(CREATED)
+
+  capturedAt DateTime?
+
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Restrict)
+
+  ledgerTransaction LedgerTransaction?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([milestoneId])
+}
+
+// ============================================
+// SUBMISSION MODEL
+// ============================================
+
+model Submission {
+  id             String  @id @default(cuid())
+  milestoneId    String
+  freelancerId   String
+  description    String
+  deliverableUrl String?
+  feedback       String?
+
+  status SubmissionStatus @default(SUBMITTED)
+
+  submittedAt DateTime @default(now())
+  reviewedAt  DateTime?
+
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Restrict)
+
+  freelancer User @relation(fields: [freelancerId], references: [id], onDelete: Restrict)
+
+  @@index([milestoneId])
+  @@index([freelancerId])
+}
+
+// ============================================
+// LEDGER TRANSACTION MODEL
+// ============================================
+
+model LedgerTransaction {
+  id        String @id @default(cuid())
+  reference String @unique
+  paymentId String @unique
+
+  type        LedgerTransactionType
+  description String
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  entries LedgerEntry[]
+
+  createdAt DateTime @default(now())
+}
+
+// ============================================
+// LEDGER ENTRY MODEL
+// ============================================
+
+model LedgerEntry {
+  id            String @id @default(cuid())
+  transactionId String
+
+  account     LedgerAccount
+  direction   LedgerDirection
+  amountPaise BigInt
+  currency    String @default("INR")
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([transactionId])
+}
+
+// ============================================
+// AUDIT LOG MODEL
+// ============================================
+
+model AuditLog {
+  id         String  @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+}
+
+// ============================================
+// WEBHOOK EVENT MODEL
+// ============================================
+
+model WebhookEvent {
+  id        String @id @default(cuid())
+  provider  String
+  eventId   String
+  eventType String
+
+  payload Json
+  status  WebhookStatus @default(RECEIVED)
+
+  receivedAt  DateTime @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+  @@index([status])
+}

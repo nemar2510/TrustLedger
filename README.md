@@ -1,36 +1,257 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TrustLedger
+### AI-Powered Freelancer–Client Milestone Payment Management Platform
 
-## Getting Started
+TrustLedger is a full-stack FinTech-inspired platform designed to simplify freelance project management through milestone-based workflows, AI-powered milestone suggestions, simulated payments, internal financial records, and an append-only audit trail.
 
-First, run the development server:
+The platform provides separate dashboards for clients and freelancers, allowing both parties to manage projects, track milestones, submit deliverables, review completed work, and monitor transaction records.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+> **Important:** TrustLedger Version 1.0 uses a simulated payment gateway. No real money is processed, held, safeguarded, or transferred. TrustLedger is not a regulated escrow service.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 1. Project Overview
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Traditional freelance collaborations can involve unclear project requirements, delayed payments, poor progress tracking, and disagreements between clients and freelancers.
 
-## Learn More
+TrustLedger addresses these challenges through a centralized milestone-based project management system.
 
-To learn more about Next.js, take a look at the following resources:
+### Main Objectives
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Simplify freelance project management.
+- Divide projects into measurable milestones.
+- Use AI to suggest project milestones.
+- Improve transparency between clients and freelancers.
+- Simulate milestone-based payment workflows.
+- Maintain balanced internal financial records.
+- Record important activities through an append-only audit trail.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 2. Key Features
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Authentication and User Management
+- User registration and login.
+- Secure password hashing using bcryptjs.
+- Client and Freelancer roles.
+- Role-specific dashboards.
+- Protected application routes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Project Management
+- Create freelance projects.
+- Define project budgets and deadlines.
+- Create and manage milestones.
+- Confirm projects.
+- Assign freelancers.
+- Enforce project ownership.
+
+### AI Milestone Suggestions
+- Generate milestone suggestions using Google Gemini.
+- Convert project descriptions into structured milestone plans.
+- Allow clients to review and edit AI suggestions.
+- Require client confirmation before milestone creation.
+
+AI does not approve work or initiate payments.
+
+### Freelancer Management
+- View assigned projects.
+- Track milestone progress.
+- Submit completed work.
+- Provide deliverable descriptions and links.
+- Monitor submission status.
+
+### Client Review System
+- Review freelancer submissions.
+- Approve or reject completed work.
+- Provide feedback.
+- Update milestone work status.
+
+### Simulated Payment System
+- Generate simulated payment orders.
+- Simulate successful and failed payments.
+- Support retry after failed payments.
+- Prevent duplicate payment processing.
+- Validate payment ownership and milestone status.
+
+No real payment provider transaction takes place.
+
+### Internal Financial Ledger
+- Record successful simulated payments.
+- Create internal ledger transactions.
+- Maintain debit and credit entries.
+- Enforce unique payment-to-ledger relationships.
+- Verify balanced ledger totals.
+
+### Append-Only Audit Trail
+- Record important application activities.
+- Track the actor performing each action.
+- Record affected entities and timestamps.
+- Store additional event metadata.
+- Prevent ordinary SQL UPDATE, DELETE, and TRUNCATE operations using PostgreSQL triggers.
+
+---
+
+## 3. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js 16 | Full-stack framework |
+| React 19 | User interface |
+| TypeScript | Type safety |
+| Tailwind CSS | Styling |
+| PostgreSQL | Relational database |
+| Prisma ORM 7 | Database access and migrations |
+| Auth.js | Authentication |
+| bcryptjs | Password hashing |
+| Zod | Input validation |
+| Google Gemini | AI milestone suggestions |
+| Lucide | Icons |
+
+---
+
+## 4. Application Architecture
+
+TrustLedger follows a modular monolithic architecture.
+
+### Frontend
+- Next.js App Router
+- React components
+- Tailwind CSS
+- Role-specific dashboards
+
+### Backend
+- Next.js API routes
+- Server-side validation
+- Authentication and authorization
+- Business logic
+
+### Database
+- PostgreSQL
+- Prisma ORM
+- Relational data models
+- Database transactions
+- Unique constraints
+
+### AI Integration
+- Google Gemini API
+- Structured milestone suggestions
+- Human review and confirmation
+
+### Financial Records
+- Simulated payment processing
+- Internal double-entry ledger
+- Append-only audit trail
+
+---
+
+## 5. Application Workflow
+
+1. Client registers and logs in.
+2. Client creates a freelance project.
+3. AI generates suggested milestones.
+4. Client reviews and confirms the milestones.
+5. Client assigns a freelancer.
+6. Freelancer views the assigned project.
+7. Freelancer submits completed milestone work.
+8. Client reviews the submission.
+9. Client approves or rejects the work.
+10. Approved milestones become eligible for simulated payment.
+11. Successful simulated payments generate ledger transactions.
+12. Important activities are recorded in the audit trail.
+
+---
+
+## 6. Database Design
+
+TrustLedger uses the following primary database models:
+
+| Model | Description |
+|---|---|
+| User | Stores user accounts and roles |
+| Profile | Stores user profile information |
+| Project | Stores freelance projects |
+| Milestone | Stores project milestones |
+| Payment | Stores simulated payment records |
+| Submission | Stores freelancer deliverables |
+| LedgerTransaction | Stores internal financial transactions |
+| LedgerEntry | Stores debit and credit entries |
+| AuditLog | Stores application activity records |
+| WebhookEvent | Stores the future webhook event structure |
+
+### Ledger Design
+
+For every successful simulated payment:
+
+- One DEBIT entry is created.
+- One CREDIT entry is created.
+- Both entries use the same amount and currency.
+- Both entries belong to one ledger transaction.
+
+This maintains balanced internal accounting records.
+
+These entries do not represent actual money movement.
+
+---
+
+## 7. Security Features
+
+TrustLedger implements the following security measures:
+
+- Password hashing.
+- Role-based access control.
+- Project ownership validation.
+- Server-side payment validation.
+- Milestone state-transition validation.
+- Database transactions.
+- Unique constraints for duplicate prevention.
+- Cross-client access protection.
+- PostgreSQL audit immutability triggers.
+
+**Audit security limitation:** PostgreSQL triggers prevent ordinary modifications, but sufficiently privileged database administrators or superusers can bypass these protections.
+
+---
+
+## 8. Project Folder Structure
+
+```text
+TrustLedger/
+│
+├── app/
+│   ├── api/
+│   │   ├── ai/
+│   │   ├── auth/
+│   │   ├── milestones/
+│   │   ├── payments/
+│   │   ├── projects/
+│   │   ├── register/
+│   │   └── submissions/
+│   │
+│   ├── client/
+│   │   ├── dashboard/
+│   │   └── projects/
+│   │
+│   ├── freelancer/
+│   │   └── dashboard/
+│   │
+│   ├── checkout/
+│   ├── login/
+│   ├── register/
+│   └── payment-result/
+│
+├── components/
+│   ├── milestones/
+│   ├── payments/
+│   ├── projects/
+│   └── submissions/
+│
+├── lib/
+│   └── prisma.ts
+│
+├── prisma/
+│   ├── migrations/
+│   └── schema.prisma
+│
+├── auth.ts
+├── prisma7.config.ts
+├── package.json
+├── tsconfig.json
+└── README.md
