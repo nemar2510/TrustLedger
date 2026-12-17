@@ -255,3 +255,84 @@ TrustLedger/
 ├── package.json
 ├── tsconfig.json
 └── README.md
+---
+
+## 9. Live Demo
+
+**Live Application:** https://trustledger-bice.vercel.app/
+
+**GitHub Repository:** https://github.com/nemar2510/TrustLedger
+
+TrustLedger is deployed using Vercel and uses Supabase PostgreSQL for database management.
+
+> Note: TrustLedger Version 1.0 uses simulated payments. No real money is transferred.
+
+## 10. Getting Started
+
+### Prerequisites
+
+- Node.js (LTS)
+- npm
+- Git
+- Supabase PostgreSQL database
+
+### Installation
+
+Clone the repository:
+
+    git clone https://github.com/nemar2510/TrustLedger.git
+
+Navigate to the project:
+
+    cd TrustLedger
+
+Install dependencies:
+
+    npm install
+
+Create a `.env` file and configure the required environment variables.
+
+Generate Prisma Client:
+
+    npx prisma generate
+
+Start the development server:
+
+    npm run dev
+
+Open http://localhost:3000 in your browser.
+
+### Production Build
+
+    npm run build
+
+## 11. Environment Variables
+
+Configure the following variables in your local `.env` file:
+
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | PostgreSQL database connection |
+| DIRECT_URL | Direct database connection |
+| AUTH_SECRET | Authentication security |
+| GEMINI_API_KEY | Google Gemini API access |
+
+Never upload actual credentials, API keys, or secrets to GitHub.
+
+## 12. Future Enhancements
+
+- Production payment gateway integration.
+- Real-time project notifications.
+- Advanced client and freelancer analytics.
+- Financial reporting and insights.
+- Automated milestone reminders.
+- Enhanced administrative monitoring.
+
+## 13. Author
+
+TrustLedger is a full-stack development project focused on milestone-based freelance collaboration, simulated financial workflows, AI-assisted planning, and transaction transparency.
+
+**Live Demo:** https://trustledger-bice.vercel.app/
+
+**GitHub:** https://github.com/nemar2510/TrustLedger
+
